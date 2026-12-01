@@ -9,16 +9,6 @@ def gerar_hash(texto):
 def cadastrar_inspetor(nome, matricula):
     conexao = database.conectar()
     cursor = conexao.cursor()
-    # To check the names of the inspectors, open the terminal and view the list..    
-    #python
-    #import database
-    #conexion = database.conectar()
-    #cursor = conectar.cursor()
-    #cursor.execute("SELECT * FROM inspetores") ou cursor.execute("SELECT nome, matricula_hash FROM inspetores")
-    #Result = cursor.fetchall()
-    #[print(dict(linha)) for linha in resultado]
-    #This should retrieve the names registered in the database. 
-
     matricula_hash = gerar_hash(matricula)
 
     cursor.execute("""
@@ -44,10 +34,10 @@ def registrar_inspecao(tipo_maquina, numero_equipamento, inspetor_manutencao, re
         VALUES (?, ?, ?, ?, ?)
     """, (tipo_maquina, numero_equipamento, inspetor_manutencao, hoje(), resultado_final))
 
-    # Get the inspection Id
+    # Get the inspection ID
     id_inspecao = cursor.lastrowid
 
-    # Entered each item from the checklist
+    # Insert each checklist item
     for item in itens_checklist:
         cursor.execute("""
             INSERT INTO itens_inspecao
@@ -63,14 +53,14 @@ def registrar_inspecao(tipo_maquina, numero_equipamento, inspetor_manutencao, re
 
 
 itens_checklist = [
-    {"nome_item": "Pneus", "status": "OK", "observacao": ""},
-    {"nome_item": "Cabos", "status": "Pendência", "observacao": ""},
-    {"nome_item": "Sinalização sonora", "status": "OK", "observacao": ""},
-    {"nome_item": "Câmeras", "status": "Pendência", "observacao": ""},
-    {"nome_item": "Botões de emergência", "status": "OK", "observacao": ""},
-    {"nome_item": "Vidros", "status": "OK", "observacao": ""},
-    {"nome_item": "Óleo", "status": "OK", "observacao": ""},
-    {"nome_item": "Água", "status": "OK", "observacao": ""},
+    {"nome_item": "Tires", "status": "OK", "observacao": ""},
+    {"nome_item": "Cables", "status": "Issue", "observacao": ""},
+    {"nome_item": "Horn", "status": "OK", "observacao": ""},
+    {"nome_item": "Cameras", "status": "Issue", "observacao": ""},
+    {"nome_item": "Emergency buttons", "status": "OK", "observacao": ""},
+    {"nome_item": "Glass", "status": "OK", "observacao": ""},
+    {"nome_item": "Oil", "status": "OK", "observacao": ""},
+    {"nome_item": "Water", "status": "OK", "observacao": ""},
 ]
 
 
