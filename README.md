@@ -26,42 +26,37 @@ equipment-inspection-checklist/
 ├── operacoes.py     # Business logic (login, register inspection, list...)
 ├── database.py      # SQLite connection and table creation
 └── README.md
-
-
+```
 
 ## Data Model
 
 Three related tables:
 
-- inspectors — name and registration number (hash) of those who can log into the system.
-
-- inspections — general data of each inspection (machine, inspector, date, result).
-
-- inspection_items — each checklist item, linked to the corresponding inspection by foreign key (inspection_id).
-
-
+- `inspetores` (inspectors) — name and registration number (hash) of those who can log into the system.
+- `inspecoes` (inspections) — general data of each inspection (machine, inspector, date, result).
+- `itens_inspecao` (inspection items) — each checklist item, linked to the corresponding inspection by foreign key (`inspecao_id`).
 
 ## How to Run
 
 No dependencies to install — just Python 3.
 
+```bash
 git clone https://github.com/FabianoSeara/equipment-inspection-checklist.git
 cd equipment-inspection-checklist
 python main.py
+```
 
+The database (`inspecoes.db`) is created automatically on the first run.
 
-The database (inspecoes.db) is created automatically on the first run.
+### Registering an inspector
 
+There is no inspector registration screen yet, so add one before logging in for the first time (the registration number is used as the password and stored as a hash):
 
-**Test Inspectors registered:**
-| Name | Registration(Password)
-|------|-----------|
-| Ricardo | 20 |
-| Rafael | 21 |
-| Fabiano | 22 |
-| João | 23 |
+```bash
+python -c "import database, operacoes; database.criar_tabela_inspetores(); operacoes.cadastrar_inspetor('Fabiano', '22')"
+```
 
-
+Then log in with name `Fabiano` and registration number `22`.
 
 ## Next Steps
 

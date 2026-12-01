@@ -1,10 +1,10 @@
 """
-MÓDULO PRINCIPAL - SISTEMA DE CHECKLIST DE EQUIPAMENTOS
-Este script gerencia a interface de usuário (CLI) para o sistema de inspeção.
-Permite autenticação de inspetores, preenchimento de checklist e consulta relatórios
+MAIN MODULE - EQUIPMENT CHECKLIST SYSTEM
+This script manages the command-line user interface (CLI) for the inspection system.
+It handles inspector authentication, checklist entry and inspection reports.
 """
-import database # Módulo responsável pela conexão e persistência de dados
-import operacoes # Módulo que contém as regras de negócio e lógica do sistema
+import database # Module responsible for the database connection and data persistence
+import operacoes # Module containing the business rules and system logic
 
 
 equipamentos_validos = ["RTG-01", "RTG-02", "RTG-03", "RTG-04", "RTG-05", "RTG-06", "RTG-07", "RTG-08", "RS-01", "RS-02", "RS-03", "RS-04"]
@@ -12,26 +12,26 @@ equipamentos_validos = ["RTG-01", "RTG-02", "RTG-03", "RTG-04", "RTG-05", "RTG-0
 
 def pausar():
     """
-    Cria uma pausa na tela do terminal.
-    Aguarda a interação do usuário antes de limpar ou avançar para a próxima tela
+    Pauses the terminal screen.
+    Waits for user input before moving on to the next screen.
     """
     
-    input("\nPressione ENTER para continuar...")
+    input("\nPress ENTER to continue...")
 
 
 
 
 def exibir_menu():
     """
-    Exibe o menu de opções principal no terminal.
-    Apresenta visivelmente os comandos disponívels para o usuário
+    Displays the main options menu in the terminal.
+    Shows the commands available to the user.
     """
     print("=" * 50)
-    print(" CHECK LIST DE EQUIPAMENTOS")
+    print(" EQUIPMENT CHECKLIST")
     print("=" *50)
-    print("1. Registrar nova inspeção")
-    print("2. Listar inspecões")
-    print("0. Sair")
+    print("1. Register new inspection")
+    print("2. List inspections")
+    print("0. Exit")
     print("=" *50)
 
 
@@ -39,73 +39,73 @@ def exibir_menu():
 
 def fazer_tela_login():
     """
-    Gerencia a tela de autenticação do inspetor da manutenção.
+    Manages the login screen for the maintenance inspector.
 
-    Permite até 3 tentativas de acesso. Se s dados coicidirem com o sistema, retorna os dados do inspetor conectado. caso contrário, bloqueia o acesso.
-    Retorna:
-        dict: Dados do inspetor se o login for bem-sucedido.
-        None: Se o acesso for negado por até 3 tentativas
+    Allows up to 3 login attempts. If the credentials match a registered inspector, returns that inspector's data; otherwise, access is blocked.
+    Returns:
+        dict: The inspector's data if login succeeds.
+        None: If access is denied after 3 failed attempts.
     """
     tentativas = 0
 
     while tentativas < 3:
         print("\n--- LOGIN ---")
-        #captura os dados limpando espaços invisíveis nas pontas com .strip()
-        nome = input("Nome: ").strip()
-        matricula = input("matricula: ").strip()
+        # Read the input, trimming leading/trailing whitespace with .strip()
+        nome = input("Name: ").strip()
+        matricula = input("Registration number: ").strip()
 
-        # Valida as credenciais através do módulo de operações
+        # Validate the credentials through the operations module
         inspetor = operacoes.fazer_login(nome, matricula)
 
 
         if inspetor:
-            print(f"\nBem-vindo, {nome}!")
-            return inspetor  # Retorna o usuário autenticado e encerra a função
+            print(f"\nWelcome, {nome}!")
+            return inspetor  # Return the authenticated user and exit the function
         else:
             tentativas +=1
-            print(f"\n Matrícula ou nome incorreto. Tentativa {tentativas} de 3.")
+            print(f"\nIncorrect name or registration number. Attempt {tentativas} of 3.")
 
-    print("\nAcesso negado. Muitas tentativas incorretas.")
+    print("\nAccess denied. Too many failed attempts.")
     return None
 
 
 
 
 def tela_registrar_inspecao(inspetor_logado): 
-    """Gerencia o fluxo de preenchimento e gravação de uma nova inspeção técnica
+    """Manages the flow for filling in and saving a new technical inspection.
     
-         Passa dinamicamente por cada item configurado no checklist de operações, solicita o status (OK/Pendência) e obriga o preenchumento de observação caso haja alguma falha detectada.
+         Goes through each item configured in the operations checklist, asks for its status (OK/Issue) and requires a note whenever a problem is reported.
     
-         Parâmetros:
-         inspetor_logado (dict): Dados do inspetor que está realizando a vistoria"""  
-    print("\n--- REGISTRAR NOVA INSPEÇÃO ---")
+         Parameters:
+         inspetor_logado (dict): Data of the inspector performing the inspection"""  
+    print("\n--- REGISTER NEW INSPECTION ---")
 
-    # Coleta de informações básicas da máquina
-    tipo_maquina = input("Tipo de máquina (RTG / RS): ").strip()
+    # Collect basic machine information
+    tipo_maquina = input("Machine type (RTG / RS): ").strip()
 
-    numero_equipamento = input("Numero do equipamento (ex: RTG-05): ").strip()
+    numero_equipamento = input("Equipment number (e.g. RTG-05): ").strip()
     
     while numero_equipamento not in equipamentos_validos:
-        print("Equipamento inválido! Digite um número válido.")
-        numero_equipamento = input("Número do equipamento (ex: RTG-05): ").strip()
+        print("Invalid equipment! Please enter a valid number.")
+        numero_equipamento = input("Equipment number (e.g. RTG-05): ").strip()
 
-    print("\nAgora vamos passar por cada item do checklist.")
+    print("\nNow let's go through each checklist item.")
 
-    #loop que percorre a estrutura de itens cadastrada no módulo de operações
+    # Loop through the checklist items defined in the operations module
     for item in operacoes.itens_checklist:
         print(f"\nItem: {item['nome_item']}")
-        resposta = input("Status (OK / Pendência): ").strip()
+        resposta = input("Status (OK / Issue): ").strip()
         item["status"] = resposta
 
-        # Condicional: se houver pendência, exige um detalhamento do problema
-        if resposta == "Pendência":
-            item["observacao"] = input("Observação: ").strip()
+        # If there is an issue, require a description of the problem
+        if resposta == "Issue":
+            item["observacao"] = input("Notes: ").strip()
         else:
-            item["observacao"] = ""  # Limpa observações anteriores
+            item["observacao"] = ""  # Clear any previous notes
 
-    resultado_final = input("\nResultado final (Liberado / Bloqueado): ").strip()
+    resultado_final = input("\nFinal result (Released / Blocked): ").strip()
 
-    # Envia todos os dados coletados para serem processados e salvos em definitivo
+    # Send all collected data to be processed and saved permanently
     id_inspecao = operacoes.registrar_inspecao(
         tipo_maquina,
         numero_equipamento,
@@ -114,69 +114,69 @@ def tela_registrar_inspecao(inspetor_logado):
         operacoes.itens_checklist
     )
 
-    print(f"\n Inspeção registrada com sucesso! (ID {id_inspecao})")
+    print(f"\nInspection registered successfully! (ID {id_inspecao})")
 
 
 
 def tela_listar_inspecoes():
     """
-    Gerencia a tela de relatórios e consulta de inspeções.
-    Solicita um filtro opcional por ID de equipamento. Caso o usuário deixe em branco, o sistema busca o histórico geral de todas as vistorias realizadas.
+    Manages the inspection report and lookup screen.
+    Asks for an optional equipment filter. If left blank, the full history of all inspections is shown.
     """
-    print("\n--- LISTAR INSPEÇÕES ---")
-    numero_equipamento = input("Filtrar por equipamento (deixe em branco para listar todas): ").strip()
+    print("\n--- LIST INSPECTIONS ---")
+    numero_equipamento = input("Filter by equipment (leave blank to list all): ").strip()
 
-    # Operador ternário: se o usuário só apertar ENTER, transforma a string vazia em None
+    # Ternary operator: if the user just presses ENTER, turn the empty string into None
     numero_equipamento = numero_equipamento if numero_equipamento else None
 
-    # Busca registros através do método.
+    # Fetch the records through the operations module
     resultados = operacoes.listar_inspecoes(numero_equipamento)
 
-    # Tratamento de segurança caso a busca não retorne nenhum dado
+    # Handle the case where the search returns no data
     if not resultados:
-        print("\nNenhuma inspeção encontrada.")
+        print("\nNo inspections found.")
         return
     
-    # Exibe a quantidadem total encontrada e varre a lista exibindo os detalhes formatados.
-    print(f"\n{len(resultados)} inspeção(ões) encontrada(s):")
+    # Show the total count found, then print the formatted details of each record
+    print(f"\n{len(resultados)} inspection(s) found:")
     for inspecao in resultados:
         print("-" * 50)
         print(f"ID: {inspecao['id']}")
-        print(f"Máquina: {inspecao['tipo_maquina']} - {inspecao['numero_equipamento']}")
-        print(f"Inspetor: {inspecao['inspetor_manutencao']}")
-        print(f"Data: {inspecao['data_hora']}")
-        print(f"Resultado: {inspecao['resultado_final']}")
+        print(f"Machine: {inspecao['tipo_maquina']} - {inspecao['numero_equipamento']}")
+        print(f"Inspector: {inspecao['inspetor_manutencao']}")
+        print(f"Date: {inspecao['data_hora']}")
+        print(f"Result: {inspecao['resultado_final']}")
         print("-" * 50)
 
 
 
 def main():
-    # 1. Garante que as tabelas existam (chama as 3 funções de criar tabela)
+    # 1. Make sure the tables exist (calls the 3 table-creation functions)
     database.criar_tabela()
     database.criar_tabela_itens()
     database.criar_tabela_inspetores()
 
-    # 2. Faz o login
+    # 2. Log in
     inspetor_logado = fazer_tela_login()
 
-    # 3. Se o login falhou, encerra o programa aqui
+    # 3. If login failed, exit the program here
     if inspetor_logado is None:
         return
 
-    # 4. Loop do menu 
+    # 4. Menu loop
     while True:
         exibir_menu()
-        opcao = input("Escolha uma opção: ").strip()
+        opcao = input("Choose an option: ").strip()
 
         if opcao == "1":
             tela_registrar_inspecao(inspetor_logado)
         elif opcao =="2":
             tela_listar_inspecoes()
         elif opcao =="0":
-            print("\nAté Logo!")
+            print("\nGoodbye!")
             break
         else:
-            print("\nOpção Inválida.")
+            print("\nInvalid option.")
 
         pausar()
 
